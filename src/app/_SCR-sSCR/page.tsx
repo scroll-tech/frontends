@@ -1,7 +1,6 @@
-import { promises as fs } from "fs"
 import { notFound } from "next/navigation"
-import path from "path"
 
+import { readCirculatingSupply } from "@/services/circulatingSupply"
 import { BNToAmount, genMeta, isSepolia } from "@/utils"
 
 import Explaination from "./Explaination"
@@ -16,9 +15,7 @@ export const generateMetadata = genMeta(() => ({
 }))
 
 const ScrAndsSCRPage = async () => {
-  const circulatingSupplyFile = path.join(process.cwd(), "public/tokenomics/circulatingSupply.txt")
-  const circulatingSupplyStr = await fs.readFile(circulatingSupplyFile, "utf8")
-  const circulatingSupply = +circulatingSupplyStr
+  const circulatingSupply = +(await readCirculatingSupply())
 
   const { votable_supply } = await fetch(`${process.env.NEXT_PUBLIC_AGORA_API_URI}/api/v1/votable_supply`, {
     next: { revalidate: 3600 },
